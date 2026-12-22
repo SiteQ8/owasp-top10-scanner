@@ -63,30 +63,16 @@ class OWASPTopTenScanner:
             "A10": "Server-Side Request Forgery (SSRF)"
         }
 
-        # Common payloads for testing
+        # What the injection checks send. Neither SQL string can delete or change a row,
+        # and none holds an OR: inside a DELETE it would match every row of the table.
         self.sql_payloads = [
-            "' OR '1'='1",
-            "' OR '1'='1' --",
-            "' OR '1'='1' /*",
-            "1' OR '1'='1",
-            "admin'--",
-            "' UNION SELECT NULL--",
-            "1'; DROP TABLE users--"
+            "'",
+            "' UNION SELECT NULL--"
         ]
 
         self.xss_payloads = [
             "<script>alert('XSS')</script>",
-            "<img src=x onerror=alert('XSS')>",
-            "<svg onload=alert('XSS')>",
-            "javascript:alert('XSS')",
-            "<iframe src=javascript:alert('XSS')></iframe>"
-        ]
-
-        self.lfi_payloads = [
-            "../../../../etc/passwd",
-            "..\\..\\..\\..\\windows\\system32\\drivers\\etc\\hosts",
-            "/etc/shadow",
-            "C:\\windows\\system32\\config\\sam"
+            "<img src=x onerror=alert('XSS')>"
         ]
 
     def print_banner(self):
@@ -170,6 +156,16 @@ class OWASPTopTenScanner:
                     if service.lower() in ['http', 'https', 'http-alt', 'http-proxy'] or port in [80, 443, 8080, 8443, 8000, 8888]:
                         self.web_ports.append(port)
 
+    def _base_url(self, port: int) -> str:
+        """The address of a web port: https when the port speaks TLS, by what nmap says of it or by its number"""
+        service = self.services.get(port, "").lower()
+        tls = service.startswith(("ssl/", "https")) or (port in (443, 8443) and not service.startswith("http"))
+        return f"{'https' if tls else 'http'}://{self.target}:{port}"
+
+    def _home_page(self, base_url: str) -> str:
+        """The text of the home page as it normally is, so that a word it always holds is not taken for an answer"""
+        return requests.get(base_url, timeout=10, verify=False).text.lower()
+
     def _display_nmap_summary(self):
         """Display summary of nmap results"""
         print(f"\n{Fore.CYAN}=== NMAP SCAN SUMMARY ==={Style.RESET_ALL}")
@@ -210,7 +206,7 @@ class OWASPTopTenScanner:
 
         for port in self.web_ports:
             try:
-                base_url = f"http://{self.target}:{port}"
+                base_url = self._base_url(port)
 
                 # Test for directory traversal
                 test_paths = [
@@ -307,13 +303,15 @@ class OWASPTopTenScanner:
 
         for port in self.web_ports:
             try:
-                base_url = f"http://{self.target}:{port}"
+                base_url = self._base_url(port)
+
+                usual = self._home_page(base_url)
 
                 # Test for SQL injection in common parameters
                 test_params = ['id', 'user', 'search', 'q', 'query', 'name']
 
                 for param in test_params:
-                    for payload in self.sql_payloads[:3]:  # Test first 3 payloads
+                    for payload in self.sql_payloads:
                         try:
                             test_url = f"{base_url}/?{param}={payload}"
                             response = requests.get(test_url, timeout=10, verify=False)
@@ -325,7 +323,7 @@ class OWASPTopTenScanner:
                             ]
 
                             for error in sql_errors:
-                                if error.lower() in response.text.lower():
+                                if error.lower() in response.text.lower() and error.lower() not in usual:
                                     vulnerabilities.append({
                                         "category": "A03",
                                         "title": "Potential SQL Injection",
@@ -340,7 +338,7 @@ class OWASPTopTenScanner:
                             continue
 
                 # Test for XSS
-                for payload in self.xss_payloads[:2]:  # Test first 2 payloads
+                for payload in self.xss_payloads:
                     try:
                         test_url = f"{base_url}/?test={payload}"
                         response = requests.get(test_url, timeout=10, verify=False)
@@ -371,7 +369,7 @@ class OWASPTopTenScanner:
 
         for port in self.web_ports:
             try:
-                base_url = f"http://{self.target}:{port}"
+                base_url = self._base_url(port)
 
                 # Test for common misconfigurations
                 response = requests.get(base_url, timeout=10, verify=False)
@@ -455,7 +453,7 @@ class OWASPTopTenScanner:
 
         for port in self.web_ports:
             try:
-                base_url = f"http://{self.target}:{port}"
+                base_url = self._base_url(port)
 
                 # Test for SSRF in common parameters
                 ssrf_payloads = [
@@ -466,6 +464,7 @@ class OWASPTopTenScanner:
                 ]
 
                 ssrf_params = ['url', 'link', 'src', 'source', 'target', 'redirect']
+                usual = self._home_page(base_url)
 
                 for param in ssrf_params:
                     for payload in ssrf_payloads:
@@ -476,7 +475,8 @@ class OWASPTopTenScanner:
                             # Look for indicators of SSRF
                             if response.status_code == 200 and len(response.text) > 0:
                                 # basic SSRF check only
-                                if "root:" in response.text or "mysql" in response.text.lower():
+                                text = response.text.lower()
+                                if any(word in text and word not in usual for word in ("root:", "mysql")):
                                     vulnerabilities.append({
                                         "category": "A10",
                                         "title": "Potential SSRF Vulnerability", 

@@ -27,6 +27,8 @@ sudo .venv/bin/python owasp_scanner.py -t 192.168.1.10 -p 80,443,8080 -o report.
 
 Put the address of your own server in place of `192.168.1.10`. The scan nmap is asked for needs root: without `sudo` nmap refuses it, and the script says that no ports are open.
 
+To have it as a command as well, run `.venv/bin/pip install .` and then `sudo .venv/bin/owasp-scanner`.
+
 | Option | What it is |
 |---|---|
 | `-t` | One address or host name. A range is not accepted |
@@ -41,10 +43,12 @@ nmap runs in three steps, and each is stopped if it takes longer than five minut
 |---|---|---|
 | A01 Broken Access Control | A request for `/admin`, `/administrator`, `/login`, `/dashboard`, `/config`, `/backup`, `/.env` and `/robots.txt` | Each one that answers 200 |
 | A02 Cryptographic Failures | One TLS connection to 443 and 8443 | Port 80 is open, or the cipher the server chose is RC4 or DES |
-| A03 Injection | Three SQL strings in six parameters, and two script tags in one | The page shows a database error, or gives the tag back as it was sent |
+| A03 Injection | A quotation mark and an empty `UNION` in six parameters, and two script tags in one | The page shows a database error that it does not show otherwise, or gives the tag back as it was sent |
 | A05 Security Misconfiguration | One request for the home page | Each of five security headers that is missing, and a `Server` header that gives the version |
 | A06 Vulnerable and Outdated Components | Nothing, it reads the result of nmap | Every ssh, ftp, telnet and http service, so that you check its version |
-| A10 Server-Side Request Forgery | Four internal addresses in six parameters | The answer holds `root:` or `mysql` |
+| A10 Server-Side Request Forgery | Four internal addresses in six parameters | The answer holds `root:` or `mysql`, and the home page does not |
+
+A port that speaks TLS is asked over HTTPS, and its certificate is not checked.
 
 The other four are not tested: A04 Insecure Design, A07 Identification and Authentication Failures, A08 Software and Data Integrity Failures and A09 Security Logging and Monitoring Failures. They depend on how the application was designed and is run, so they need a person who knows it.
 
@@ -70,7 +74,6 @@ The file also holds the text of the three nmap runs and a summary that counts th
 ## Read the findings with care
 
 - A path that answers 200 is reported even when it is meant for everyone, such as `/robots.txt` or a sign-in page.
-- Every web request starts with plain HTTP, on 443 and 8443 too. A redirect to HTTPS is followed, but most servers answer plain HTTP on a TLS port with an error, and what is reported there is about that error page.
 - `X-XSS-Protection` is one of the five headers, and the browsers of today ignore it. A site without it is not weaker.
 - The A06 lines are a reminder, not a result. The script does not compare versions with a list of known flaws.
 - Finding nothing does not mean that nothing is there. Test by hand before you say either.
