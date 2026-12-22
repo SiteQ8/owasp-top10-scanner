@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Setup script for OWASP Top 10 Security Scanner
+Setup script for the OWASP Top 10 Scanner
 """
 
 from setuptools import setup, find_packages
@@ -14,9 +14,9 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 setup(
     name="owasp-top10-scanner",
     version="1.0.0",
-    author="SiteQ8",
+    author="Ali AlEnezi",
     author_email="site@hotmail.com",
-    description="OWASP Top 10 Security Scanner with Nmap Integration",
+    description="Scans one web server with nmap and tests it against six of the OWASP Top 10",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/SiteQ8/owasp-top10-scanner",

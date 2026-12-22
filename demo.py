@@ -1,81 +1,51 @@
 #!/usr/bin/env python3
-"""
-OWASP Scanner Demo Script
-Usage examples for the OWASP Top 10 scanner
-"""
+"""Prints the commands to start with and the shape of the report. It scans nothing."""
 
-import sys
-import subprocess
 import json
-from datetime import datetime
 
-def run_demo_scan():
-    """Demonstrate scanner usage with a test target"""
+COMMANDS = [
+    ("The common web ports of one server", "sudo python owasp_scanner.py -t 192.168.1.10 -p 80,443,8080,8443"),
+    ("The first 1000 ports, which is the default", "sudo python owasp_scanner.py -t 192.168.1.10"),
+    ("Every port, with the report saved to a file", "sudo python owasp_scanner.py -t 192.168.1.10 -p 1-65535 -o report.json"),
+]
 
-    print("🔍 OWASP Top 10 Scanner Demo")
-    print("=" * 50)
-
-    # Example 1: Basic scan
-    print("\n📋 Example 1: Basic scan of a local target")
-    print("Command: python owasp_scanner.py -t 127.0.0.1 -p 1-100")
-    print("This would scan localhost ports 1-100 for OWASP Top 10 vulnerabilities")
-
-    # Example 2: Web application scan  
-    print("\n📋 Example 2: Web application focused scan")
-    print("Command: python owasp_scanner.py -t example.com -p 80,443,8080,8443 -o webapp_scan.json")
-    print("This scans common web ports and saves results to JSON")
-
-    # Example 3: Full network scan
-    print("\n📋 Example 3: Comprehensive network scan")
-    print("Command: python owasp_scanner.py -t 192.168.1.0/24 -p 1-65535 -o network_scan.json")
-    print("This performs a full port scan with OWASP vulnerability testing")
-
-    # Show expected output structure
-    print("\n📊 Expected JSON Output Structure:")
-    sample_output = {
-        "target": "example.com",
-        "scan_timestamp": datetime.now().isoformat(),
-        "nmap_results": {
-            "basic_scan": "Nmap scan output...",
-            "vulnerability_scan": "NSE script results...",
-            "http_enumeration": "HTTP-specific findings..."
-        },
-        "owasp_vulnerabilities": [
-            {
-                "category": "A01",
-                "title": "Broken Access Control Example",
-                "severity": "High",
-                "description": "Admin panel accessible without authentication",
-                "url": "http://example.com/admin"
-            },
-            {
-                "category": "A02", 
-                "title": "Cryptographic Failure Example",
-                "severity": "Medium",
-                "description": "Weak SSL/TLS cipher suite detected",
-                "port": 443
-            }
-        ],
-        "summary": {
-            "total_vulnerabilities": 15,
-            "high_severity": 3,
-            "medium_severity": 8,
-            "low_severity": 4,
-            "open_ports": 5,
-            "web_ports": 2
+# made-up values, in the shape owasp_scanner.py writes
+REPORT = {
+    "target": "192.168.1.10",
+    "scan_timestamp": "2025-09-26T20:50:00",
+    "nmap_results": {
+        "basic_scan": "(the text nmap printed)",
+        "vulnerability_scan": "(the text of its scripts)",
+        "http_enumeration": "(the text of its http scripts)",
+    },
+    "owasp_vulnerabilities": [
+        {
+            "category": "A05",
+            "title": "Missing Security Header: Content-Security-Policy",
+            "severity": "Medium",
+            "url": "http://192.168.1.10:80",
+            "port": 80,
+            "description": "Missing CSP header",
         }
-    }
+    ],
+    "summary": {
+        "total_vulnerabilities": 1,
+        "high_severity": 0,
+        "medium_severity": 1,
+        "low_severity": 0,
+        "open_ports": 2,
+        "web_ports": 1,
+    },
+}
 
-    print(json.dumps(sample_output, indent=2)[:500] + "...")
 
-    print("\n🔧 Installation Commands:")
-    print("1. Install Nmap: sudo apt-get install nmap")
-    print("2. Install Python deps: pip install -r requirements.txt")
-    print("3. Run scanner: python owasp_scanner.py -t <target>")
+def main():
+    print("Only for systems you own or have written permission to test.\n")
+    for what, command in COMMANDS:
+        print(f"{what}:\n  {command}\n")
+    print("The report, with one finding:\n")
+    print(json.dumps(REPORT, indent=2))
 
-    print("\n⚠️  Security Reminder:")
-    print("Always get authorization before scanning any systems!")
-    print("This tool is for authorized security testing only.")
 
 if __name__ == "__main__":
-    run_demo_scan()
+    main()

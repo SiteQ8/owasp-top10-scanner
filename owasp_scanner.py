@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-OWASP Top 10 Security Scanner with Nmap Integration
+OWASP Top 10 Scanner
 Author: Ali AlEnezi
 Date: September 2025
-Description: A Python tool that scans for OWASP Top 10 vulnerabilities
-             using nmap for initial reconnaissance followed by targeted vulnerability checks
+
+Finds the open ports of one host with nmap, then tests its web ports against
+six of the ten OWASP categories of 2021: A01, A02, A03, A05, A06 and A10.
+Use it only on systems you own or have written permission to test.
 """
 
 import sys
@@ -30,9 +32,7 @@ warnings.filterwarnings('ignore', message='Unverified HTTPS request')
 colorama.init(autoreset=True)
 
 class OWASPTopTenScanner:
-    """
-    OWASP Top 10 Security Scanner with integrated Nmap reconnaissance
-    """
+    """One run against one host: nmap first, then the web checks, then the report."""
 
     def __init__(self, target: str, port_range: str = "1-1000", output_file: str = None):
         self.target = target
@@ -90,20 +90,12 @@ class OWASPTopTenScanner:
         ]
 
     def print_banner(self):
-        """Print ASCII banner"""
-        banner = f"""
-{Fore.CYAN}
-╔═══════════════════════════════════════════════════════════════╗
-║                OWASP Top 10 Security Scanner                  ║
-║                   with Nmap Integration                       ║
-║                                                               ║
-║  Target: {self.target:<50} ║
-║  Port Range: {self.port_range:<44} ║
-║  Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S'):<42} ║
-╚═══════════════════════════════════════════════════════════════╝
-{Style.RESET_ALL}
-"""
-        print(banner)
+        """Say what is about to be scanned, and on what condition"""
+        print(f"\n{Fore.CYAN}OWASP Top 10 Scanner{Style.RESET_ALL}")
+        print(f"Target:   {self.target}")
+        print(f"Ports:    {self.port_range}")
+        print(f"Started:  {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print("Only for systems you own or have written permission to test.\n")
 
     def run_nmap_scan(self):
         """Run nmap scan for host reconnaissance"""
@@ -428,7 +420,7 @@ class OWASPTopTenScanner:
 
         vulnerabilities = []
 
-        # No CVE database lookup, only common outdated software indicators
+        # The versions are not compared: a service is listed so that someone checks it
 
         for port in self.open_ports:
             service = self.services.get(port, 'unknown')
@@ -577,13 +569,14 @@ class OWASPTopTenScanner:
 def main():
     """Main function with argument parsing"""
     parser = argparse.ArgumentParser(
-        description="OWASP Top 10 Security Scanner with Nmap Integration",
+        description="Scans one host with nmap and tests its web ports against six of the OWASP Top 10. "
+                    "Use it only on systems you own or have written permission to test.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python owasp_scanner.py -t 192.168.1.1
-  python owasp_scanner.py -t example.com -p 1-65535 -o report.json
-  python owasp_scanner.py -t 10.0.0.1 -p 80,443,8080 -o scan_results.json
+  sudo python owasp_scanner.py -t 192.168.1.10
+  sudo python owasp_scanner.py -t 192.168.1.10 -p 1-65535 -o report.json
+  sudo python owasp_scanner.py -t 192.168.1.10 -p 80,443,8080 -o report.json
         """
     )
 

@@ -1,72 +1,52 @@
-#!/usr/bin/env python3
+"""Tests that need no target: reading the output of nmap, and counting findings."""
+
+import json
+
+import demo
+from owasp_scanner import OWASPTopTenScanner
+
+NMAP_OUTPUT = """
+PORT     STATE    SERVICE    VERSION
+22/tcp   open     ssh        OpenSSH 9.6
+80/tcp   open     http       nginx 1.24.0
+3306/tcp filtered mysql
+8443/tcp open     ssl/https  nginx
 """
-Basic functionality test for OWASP Scanner
-Tests core components without requiring target systems
-"""
 
-def test_scanner_components():
-    """Test scanner initialization and basic methods"""
-    print("🧪 Testing OWASP Scanner Components")
-    print("=" * 40)
 
-    try:
-        # Test imports
-        print("✓ Testing imports...")
-        import sys
-        import json
-        import requests
-        import colorama
-        print("✓ All required modules available")
+def test_ports_come_from_the_nmap_output():
+    scanner = OWASPTopTenScanner("127.0.0.1")
+    scanner._parse_nmap_output(NMAP_OUTPUT)
+    assert scanner.open_ports == [22, 80, 8443]
+    assert scanner.web_ports == [80, 8443]
+    assert scanner.services[22] == "ssh"
 
-        # Test scanner class initialization
-        print("✓ Testing scanner class...")
-        from owasp_scanner import OWASPTopTenScanner
 
-        scanner = OWASPTopTenScanner("127.0.0.1", "80,443", "test_output.json")
-        print("✓ Scanner initialized successfully")
+def test_every_category_has_a_name():
+    scanner = OWASPTopTenScanner("127.0.0.1")
+    assert sorted(scanner.owasp_categories) == [f"A{n:02d}" for n in range(1, 11)]
 
-        # Test OWASP categories
-        print("✓ Testing OWASP categories...")
-        expected_categories = ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"]
-        for cat in expected_categories:
-            if cat in scanner.owasp_categories:
-                print(f"  ✓ {cat}: {scanner.owasp_categories[cat]}")
-            else:
-                print(f"  ✗ Missing category: {cat}")
 
-        # Test payloads
-        print("✓ Testing vulnerability payloads...")
-        print(f"  SQL payloads: {len(scanner.sql_payloads)}")
-        print(f"  XSS payloads: {len(scanner.xss_payloads)}")
-        print(f"  LFI payloads: {len(scanner.lfi_payloads)}")
+def test_the_report_counts_by_severity(tmp_path):
+    out = tmp_path / "report.json"
+    scanner = OWASPTopTenScanner("127.0.0.1", "80", str(out))
+    scanner.open_ports, scanner.web_ports = [22, 80], [80]
+    scanner.scan_results["owasp_vulnerabilities"] = [
+        {"category": "A03", "title": "a", "severity": "High", "description": "b"},
+        {"category": "A05", "title": "c", "severity": "Medium", "description": "d"},
+        {"category": "A05", "title": "e", "severity": "Low", "description": "f"},
+    ]
+    scanner.generate_report()
+    summary = json.loads(out.read_text())["summary"]
+    assert summary == {
+        "total_vulnerabilities": 3,
+        "high_severity": 1,
+        "medium_severity": 1,
+        "low_severity": 1,
+        "open_ports": 2,
+        "web_ports": 1,
+    }
 
-        print("\n🎉 All component tests passed!")
 
-    except ImportError as e:
-        print(f"✗ Import error: {e}")
-        print("Run: pip install -r requirements.txt")
-    except Exception as e:
-        print(f"✗ Test failed: {e}")
-
-def test_nmap_availability():
-    """Test if nmap is available on the system"""
-    print("\n🔍 Testing Nmap Availability")
-    print("=" * 30)
-
-    try:
-        import subprocess
-        result = subprocess.run(['nmap', '--version'], capture_output=True, text=True)
-        if result.returncode == 0:
-            version_line = result.stdout.split('\n')[0]
-            print(f"✓ Nmap found: {version_line}")
-        else:
-            print("✗ Nmap not working properly")
-    except FileNotFoundError:
-        print("✗ Nmap not found in PATH")
-        print("Install with: sudo apt-get install nmap")
-    except Exception as e:
-        print(f"✗ Error checking nmap: {e}")
-
-if __name__ == "__main__":
-    test_scanner_components()
-    test_nmap_availability()
+def test_the_sample_report_has_the_right_shape():
+    assert list(demo.REPORT) == list(OWASPTopTenScanner("127.0.0.1").scan_results)

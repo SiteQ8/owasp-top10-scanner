@@ -1,275 +1,127 @@
-# OWASP Top 10 Security Scanner with Nmap Integration
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
+    <img src="about/logo.svg" height="84" alt="OWASP Top 10 Scanner">
+  </picture>
+</p>
+<!-- /logo -->
 
-A Python tool that performs security assessments against the OWASP Top 10 vulnerabilities, with integrated Nmap reconnaissance capabilities.
+# OWASP Top 10 Scanner
 
-## Features
+A Python script that looks at one web server the way a tester starts: nmap finds the open ports, then a few requests test the web ports against six of the ten categories OWASP published in 2021. It prints what it finds and can save it to a JSON file.
 
-### Comprehensive Reconnaissance
-- **Nmap Integration**: Uses nmap for initial host discovery and port scanning
-- **Service Detection**: Identifies running services and versions
-- **NSE Scripts**: Uses Nmap Scripting Engine for vulnerability detection
-- **SSL/TLS Analysis**: Checks encryption configurations
+**Use it only on systems you own or have written permission to test.** It sends attack strings and runs the vulnerability scripts of nmap, and a weak server can go down because of them. To see what it does, point it at a practice application on your own machine, such as OWASP Juice Shop or DVWA.
 
-### OWASP Top 10 2021 Coverage
-- **A01: Broken Access Control** - Tests for unauthorized access to directories and resources
-- **A02: Cryptographic Failures** - Identifies weak encryption and missing HTTPS
-- **A03: Injection** - Scans for SQL injection and XSS vulnerabilities
-- **A04: Insecure Design** - Checks for design flaws (basic implementation)
-- **A05: Security Misconfiguration** - Identifies missing security headers and server disclosure
-- **A06: Vulnerable Components** - Detects outdated services and software
-- **A07: Authentication Failures** - Tests for weak authentication mechanisms
-- **A08: Data Integrity Failures** - Checks for insecure data handling
-- **A09: Logging/Monitoring Failures** - Identifies insufficient logging
-- **A10: SSRF** - Tests for Server-Side Request Forgery vulnerabilities
+## Run it
 
-### Professional Reporting
-- **Colored Terminal Output**: Easy-to-read results with severity-based colors
-- **JSON Export**: Structured output for integration with other tools
-- **Vulnerability Categorization**: Results organized by OWASP categories
-- **Risk Prioritization**: Issues classified by severity (High/Medium/Low)
+It needs Python 3.8 or later, and [nmap](https://nmap.org/download.html).
 
-## Installation
-
-### Prerequisites
-1. **Python 3.7+** installed
-2. **Nmap** installed and accessible in PATH
-3. **pip** package manager
-
-### Install Nmap
 ```bash
-# Ubuntu/Debian
-sudo apt-get update && sudo apt-get install nmap
-
-# CentOS/RHEL
-sudo yum install nmap
-
-# macOS (with Homebrew)
-brew install nmap
-
-# Windows
-# Download from: https://nmap.org/download.html
+git clone https://github.com/SiteQ8/owasp-top10-scanner.git
+cd owasp-top10-scanner
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+sudo .venv/bin/python owasp_scanner.py -t 192.168.1.10 -p 80,443,8080 -o report.json
 ```
 
-### Install Python Dependencies
-```bash
-pip install -r requirements.txt
-```
+Put the address of your own server in place of `192.168.1.10`. The scan nmap is asked for needs root: without `sudo` nmap refuses it, and the script says that no ports are open.
 
-## Usage
+| Option | What it is |
+|---|---|
+| `-t` | One address or host name. A range is not accepted |
+| `-p` | The ports, such as `80,443` or `1-65535`. Without it, the first 1000 |
+| `-o` | The JSON file to save the report in |
 
-### Basic Scan
-```bash
-python owasp_scanner.py -t 192.168.1.1
-```
+nmap runs in three steps, and each is stopped if it takes longer than five minutes, or ten for the vulnerability scripts.
 
-### Advanced Options
-```bash
-# Scan specific port range
-python owasp_scanner.py -t example.com -p 1-65535
+## What it tests
 
-# Scan common ports with output to file
-python owasp_scanner.py -t 10.0.0.1 -p 80,443,8080,8443 -o scan_results.json
+| Category | What it sends to each web port | What it reports |
+|---|---|---|
+| A01 Broken Access Control | A request for `/admin`, `/administrator`, `/login`, `/dashboard`, `/config`, `/backup`, `/.env` and `/robots.txt` | Each one that answers 200 |
+| A02 Cryptographic Failures | One TLS connection to 443 and 8443 | Port 80 is open, or the cipher the server chose is RC4 or DES |
+| A03 Injection | Three SQL strings in six parameters, and two script tags in one | The page shows a database error, or gives the tag back as it was sent |
+| A05 Security Misconfiguration | One request for the home page | Each of five security headers that is missing, and a `Server` header that gives the version |
+| A06 Vulnerable and Outdated Components | Nothing, it reads the result of nmap | Every ssh, ftp, telnet and http service, so that you check its version |
+| A10 Server-Side Request Forgery | Four internal addresses in six parameters | The answer holds `root:` or `mysql` |
 
-# Scan with full port range and save results
-python owasp_scanner.py -t target.com -p 1-65535 -o comprehensive_scan.json
-```
+The other four are not tested: A04 Insecure Design, A07 Identification and Authentication Failures, A08 Software and Data Integrity Failures and A09 Security Logging and Monitoring Failures. They depend on how the application was designed and is run, so they need a person who knows it.
 
-### Command Line Arguments
-- `-t, --target`: Target IP address or hostname (required)
-- `-p, --ports`: Port range to scan (default: 1-1000)
-- `-o, --output`: Output file for JSON results (optional)
+The numbers are those of the 2021 edition. OWASP has since published the 2025 edition, in another order.
 
-## Sample Output
+## The report
 
-```
-╔═══════════════════════════════════════════════════════════════╗
-║                OWASP Top 10 Security Scanner                  ║
-║                   with Nmap Integration                       ║
-║                                                               ║
-║  Target: example.com                                          ║
-║  Port Range: 1-1000                                           ║
-║  Timestamp: 2025-09-26 20:50:00                               ║
-╚═══════════════════════════════════════════════════════════════╝
+One finding in the JSON file, with made-up values:
 
-[INFO] Starting Nmap reconnaissance...
-[NMAP] Running port scan and service detection...
-[NMAP] Running NSE vulnerability scripts...
-[NMAP] Running HTTP enumeration scripts...
-[SUCCESS] Nmap reconnaissance completed
-
-=== NMAP SCAN SUMMARY ===
-Open Ports Found: 3
-  Port 22: ssh
-  Port 80: http
-  Port 443: https
-
-[INFO] Starting OWASP Top 10 vulnerability scanning...
-[A01] Scanning for Broken Access Control...
-[A01] Found 2 potential access control issues
-[A02] Scanning for Cryptographic Failures...
-[A02] Found 1 cryptographic issues
-[A03] Scanning for Injection vulnerabilities...
-[A03] Found 0 potential injection issues
-[A05] Scanning for Security Misconfiguration...
-[A05] Found 3 security misconfiguration issues
-[A06] Scanning for Vulnerable Components...
-[A06] Found 1 potentially vulnerable components
-[A10] Scanning for SSRF vulnerabilities...
-[A10] Found 0 potential SSRF issues
-
-=== SCAN REPORT ===
-Target: example.com
-Total Vulnerabilities Found: 7
-  High Severity: 1
-  Medium Severity: 4
-  Low Severity: 2
-Open Ports: 3
-Web Ports: 2
-```
-
-## Security Considerations
-
-⚠️ **IMPORTANT DISCLAIMERS**:
-
-1. **Authorization Required**: Only use this tool against systems you own or have explicit permission to test
-2. **Responsible Disclosure**: Report discovered vulnerabilities through proper channels
-3. **No Warranty**: This tool is for educational and authorized testing purposes only
-4. **False Positives**: Always manually verify results before taking action
-
-## Technical Details
-
-### Scanning Methodology
-1. **Host Discovery**: Nmap ping sweep and port enumeration
-2. **Service Detection**: Version detection with intensity level 5
-3. **Vulnerability Scripts**: NSE vuln, safe, auth, and default categories
-4. **HTTP Analysis**: Specialized web application testing
-5. **OWASP Testing**: Targeted checks for Top 10 vulnerabilities
-
-### Vulnerability Detection Techniques
-- **SQL Injection**: Error-based detection with common payloads
-- **XSS**: Reflection-based testing with sanitization bypass
-- **Access Control**: Directory enumeration and privilege escalation tests
-- **Cryptography**: SSL/TLS configuration analysis
-- **Headers**: Security header presence validation
-- **SSRF**: Internal service access attempts
-
-## Customization
-
-### Adding Custom Payloads
-Edit the payload lists in the `__init__` method:
-```python
-self.sql_payloads = [
-    # Add your custom SQL injection payloads
-]
-
-self.xss_payloads = [
-    # Add your custom XSS payloads
-]
-```
-
-### Extending Vulnerability Checks
-Create new scanning methods following the pattern:
-```python
-def _scan_custom_vulnerability(self):
-    """Custom vulnerability scanner"""
-    vulnerabilities = []
-    # Your custom logic here
-    self.scan_results["owasp_vulnerabilities"].extend(vulnerabilities)
-```
-
-## Integration with CI/CD
-
-### GitHub Actions Example
-```yaml
-name: Security Scan
-on: [push]
-jobs:
-  security:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v2
-    - name: Install dependencies
-      run: |
-        sudo apt-get install nmap
-        pip install -r requirements.txt
-    - name: Run security scan
-      run: python owasp_scanner.py -t ${{ secrets.TARGET_HOST }} -o results.json
-```
-
-### Jenkins Pipeline
-```groovy
-pipeline {
-    agent any
-    stages {
-        stage('Security Scan') {
-            steps {
-                sh 'python owasp_scanner.py -t ${TARGET} -o scan_results.json'
-                archiveArtifacts 'scan_results.json'
-            }
-        }
-    }
+```json
+{
+  "category": "A05",
+  "title": "Missing Security Header: Content-Security-Policy",
+  "severity": "Medium",
+  "url": "http://192.168.1.10:80",
+  "port": 80,
+  "description": "Missing CSP header"
 }
 ```
 
-## Troubleshooting
+The file also holds the text of the three nmap runs and a summary that counts the findings by severity. What the nmap scripts find stays in that text and is not counted as a finding, so read it too. `python demo.py` prints a whole report of this shape without scanning anything.
 
-### Common Issues
+## Read the findings with care
 
-**1. Nmap Not Found**
+- A path that answers 200 is reported even when it is meant for everyone, such as `/robots.txt` or a sign-in page.
+- Every web request starts with plain HTTP, on 443 and 8443 too. A redirect to HTTPS is followed, but most servers answer plain HTTP on a TLS port with an error, and what is reported there is about that error page.
+- `X-XSS-Protection` is one of the five headers, and the browsers of today ignore it. A site without it is not weaker.
+- The A06 lines are a reminder, not a result. The script does not compare versions with a list of known flaws.
+- Finding nothing does not mean that nothing is there. Test by hand before you say either.
+
+## Work on it
+
 ```bash
-# Verify nmap installation
-nmap --version
-
-# Add to PATH if needed (Linux/macOS)
-export PATH=$PATH:/usr/local/bin
+.venv/bin/pip install pytest
+.venv/bin/python -m pytest
 ```
 
-**2. Permission Denied**
-```bash
-# Run with sudo if needed for certain scans
-sudo python owasp_scanner.py -t target
-```
+The tests need no target. [CONTRIBUTING.md](CONTRIBUTING.md) says how to add a check, and [SECURITY.md](SECURITY.md) how to report a flaw in the script itself.
 
-**3. SSL Certificate Errors**
-The tool uses `verify=False` for SSL requests during testing. This is intentional for security testing but should not be used in production applications.
+<!-- about -->
+## The author and the book
 
-**4. Timeouts**
-Increase timeout values in the requests calls if scanning slow targets:
-```python
-response = requests.get(url, timeout=30, verify=False)
-```
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-## Contributing
+OWASP Top 10 Scanner is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-1. Fork the repository
-2. Create a feature branch
-3. Add new vulnerability checks or improvements
-4. Submit a pull request
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The checks carry the numbers of the 2021 list. Moving them to the order of the 2025 edition shows what to revise where the book explains the ten. It adds:
 
-### Development Guidelines
-- Follow OWASP testing standards
-- Add proper error handling
-- Include severity classifications
-- Document new features
-- Test against known vulnerable applications
+- How each of the six categories is tested, and what in the answer gives the flaw away (chapter 9, Application Security and Open Banking)
+- The four categories the tool does not test, and why they need someone who knows the application (chapter 20, Offensive Security and Assurance)
+- Findings a scanner raises that are not flaws, for readers to practise telling them apart (chapter 20, Offensive Security and Assurance)
 
-## Legal Notice
+<br clear="both">
 
-This tool is intended for authorized security testing only. Users must:
-- Obtain proper authorization before scanning any systems
-- Comply with all applicable laws and regulations
-- Use the tool responsibly and ethically
-- Report vulnerabilities through appropriate channels
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+برنامج بلغة بايثون يبدأ بمنافذ خادم الويب ثم يبحث فيه عن ثغرات ست فئات من العشر التي نشرتها OWASP عام 2021، ويحفظ ما وجده في ملف.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+فحوص الأداة تحمل أرقام قائمة OWASP لعام 2021، ونقلها إلى ترتيب نسخة 2025 يبين ما يحتاج إلى تعديل في شرح الكتاب للفئات العشر.
+
+- ملاحظات يكتبها الفحص وليست ثغرات، ليتدرب القارئ على فرزها (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- كيف تختبر كل فئة من الست، وما يدل في رد الخادم على وجود الثغرة (الفصل 9، أمن التطبيقات والتطوير الآمن)
+- أربع فئات لا تختبرها الأداة، ولماذا تحتاج إلى من يعرف التطبيق (الفصل 9، أمن التطبيقات والتطوير الآمن)
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 
-MIT License - See LICENSE file for details
-
-## Author
-
-Created by a cybersecurity professional for the community.
-Maintained and updated regularly to reflect current OWASP standards.
-
----
-
-**Remember**: Great power comes with great responsibility. Use this tool to make the internet safer! 🛡️
+MIT, see [LICENSE](LICENSE).
