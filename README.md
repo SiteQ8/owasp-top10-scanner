@@ -1,4 +1,4 @@
-# OWASP Top 10 Scanner
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> OWASP Top 10 Scanner
 
 <!-- film -->
 ![Ten seconds of OWASP Top 10 Scanner: one command scans an invented booking site, then the findings are read from the end back to the total of 18](about/flow.gif)
