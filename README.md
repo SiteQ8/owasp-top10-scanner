@@ -1,15 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="OWASP Top 10 Scanner">
-  </picture>
-</p>
-<!-- /logo -->
-
 # OWASP Top 10 Scanner
 
-A Python script that looks at one web server the way a tester starts: nmap finds the open ports, then a few requests test the web ports against six of the ten categories OWASP published in 2021. It prints what it finds and can save it to a JSON file.
+<!-- film -->
+![Ten seconds of OWASP Top 10 Scanner: one command scans an invented booking site, then the findings are read from the end back to the total of 18](about/flow.gif)
+
+A quick look for the best-known web flaws: it tests six of the ten on the OWASP list and names the four that need you.
+
+**[How it works](https://github.3li.info/owasp-top10-scanner/)** | [بالعربية](#بالعربية)
+<!-- /film -->
+
+It starts the way a tester does: nmap finds the open ports, then a few requests go to each web port. It prints what it finds and can save it to a JSON file.
 
 **Use it only on systems you own or have written permission to test.** It sends attack strings and runs the vulnerability scripts of nmap, and a weak server can go down because of them. To see what it does, point it at a practice application on your own machine, such as OWASP Juice Shop or DVWA.
 
@@ -88,37 +87,31 @@ The file also holds the text of the three nmap runs and a summary that counts th
 The tests need no target. [CONTRIBUTING.md](CONTRIBUTING.md) says how to add a check, and [SECURITY.md](SECURITY.md) how to report a flaw in the script itself.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-OWASP Top 10 Scanner is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 9 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), takes from here how each of the six is tested and what in the answer gives the flaw away. Chapter 20 takes the four that need a person, and the findings that are not flaws.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The checks carry the numbers of the 2021 list. Moving them to the order of the 2025 edition shows what to revise where the book explains the ten. It adds:
-
-- How each of the six categories is tested, and what in the answer gives the flaw away (chapter 9, Application Security and Open Banking)
-- The four categories the tool does not test, and why they need someone who knows the application (chapter 20, Offensive Security and Assurance)
-- Findings a scanner raises that are not flaws, for readers to practise telling them apart (chapter 20, Offensive Security and Assurance)
+OWASP Top 10 Scanner is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+نظرة سريعة على أشهر ثغرات الويب في موقعك، يختبر ستا من عشر في قائمة OWASP ويسمي لك الأربع التي تحتاج إليك.
 
-برنامج بلغة بايثون يبدأ بمنافذ خادم الويب ثم يبحث فيه عن ثغرات ست فئات من العشر التي نشرتها OWASP عام 2021، ويحفظ ما وجده في ملف.
+**[شرحها](https://github.3li.info/owasp-top10-scanner/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في الفصل التاسع من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) كيف تختبر كل فئة من الست وما يدل في رد الخادم على الثغرة، ولماذا تحتاج الأربع الباقية إلى من يعرف التطبيق، وفي الفصل الثامن ملاحظات يكتبها الفحص وليست ثغرات ليتدرب القارئ على فرزها.
 
-فحوص الأداة تحمل أرقام قائمة OWASP لعام 2021، ونقلها إلى ترتيب نسخة 2025 يبين ما يحتاج إلى تعديل في شرح الكتاب للفئات العشر.
-
-- ملاحظات يكتبها الفحص وليست ثغرات، ليتدرب القارئ على فرزها (الفصل 8، أمن الأنظمة ونقاط النهاية)
-- كيف تختبر كل فئة من الست، وما يدل في رد الخادم على وجود الثغرة (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- أربع فئات لا تختبرها الأداة، ولماذا تحتاج إلى من يعرف التطبيق (الفصل 9، أمن التطبيقات والتطوير الآمن)
+&rlm;OWASP Top 10 Scanner من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
