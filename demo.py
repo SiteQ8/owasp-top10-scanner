@@ -20,7 +20,7 @@ REPORT = {
     },
     "owasp_vulnerabilities": [
         {
-            "category": "A05",
+            "category": "A02",
             "title": "Missing Security Header: Content-Security-Policy",
             "severity": "Medium",
             "url": "http://192.168.1.10:80",

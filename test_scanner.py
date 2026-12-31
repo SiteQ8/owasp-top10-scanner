@@ -50,7 +50,7 @@ def test_a_port_that_speaks_tls_is_asked_over_https(monkeypatch):
     found, asked = web_checks(monkeypatch, "\n".join(ports), lambda values: "")
     seen = {(urlparse(u).port, urlparse(u).scheme) for u in asked}
     assert seen == {(80, "http"), (443, "https"), (8443, "https"), (8888, "https"), (8080, "http")}
-    assert {urlparse(v["url"]).scheme for v in found if v["category"] == "A05" and v["port"] == 443} == {"https"}
+    assert {urlparse(v["url"]).scheme for v in found if v["category"] == "A02" and v["port"] == 443} == {"https"}
 
 
 def test_plain_http_on_443_stays_plain(monkeypatch):
@@ -61,14 +61,31 @@ def test_plain_http_on_443_stays_plain(monkeypatch):
 def test_words_the_page_always_holds_are_not_findings(monkeypatch):
     page = "Fedora-based, with PostgreSQL and MySQL. root: /srv"
     found, _ = web_checks(monkeypatch, "80/tcp open http", lambda values: page)
-    assert [v for v in found if v["category"] in ("A03", "A10")] == []
+    assert [v for v in found if v["category"] in ("A05", "A01") and v["title"] != "Potential Sensitive Directory Access"] == []
 
 
 def test_a_database_error_is_still_found(monkeypatch):
     def page(values):
         return "You have an error in your SQL syntax" if "'" in values.get("id", "") else "MySQL"
     found, _ = web_checks(monkeypatch, "80/tcp open http", page)
-    assert {v["title"] for v in found if v["category"] == "A03"} == {"Potential SQL Injection"}
+    assert {v["title"] for v in found if v["category"] == "A05"} == {"Potential SQL Injection"}
+
+
+def test_findings_carry_the_numbers_of_2025(monkeypatch):
+    def page(values):
+        if "'" in values.get("id", ""):
+            return "You have an error in your SQL syntax"
+        return "root:x:0:0" if values.get("url", "").startswith("file:") else values.get("test", "")
+    found, _ = web_checks(monkeypatch, "80/tcp open http", page)
+    assert {v["title"].split(":")[0]: v["category"] for v in found} == {
+        "Potential Sensitive Directory Access": "A01",
+        "Potential SSRF Vulnerability": "A01",
+        "Missing Security Header": "A02",
+        "Potentially Vulnerable Service": "A03",
+        "Unencrypted HTTP Traffic": "A04",
+        "Potential SQL Injection": "A05",
+        "Potential Cross-Site Scripting (XSS)": "A05",
+    }
 
 
 def test_no_sql_string_can_change_data():

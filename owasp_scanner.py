@@ -5,7 +5,7 @@ Author: Ali AlEnezi
 Date: September 2025
 
 Finds the open ports of one host with nmap, then tests its web ports against
-six of the ten OWASP categories of 2021: A01, A02, A03, A05, A06 and A10.
+five of the ten OWASP categories of 2025: A01, A02, A03, A04 and A05.
 Use it only on systems you own or have written permission to test.
 """
 
@@ -49,18 +49,18 @@ class OWASPTopTenScanner:
         self.web_ports = []
         self.services = {}
 
-        # OWASP Top 10 2021 categories
+        # OWASP Top 10 2025 categories
         self.owasp_categories = {
             "A01": "Broken Access Control",
-            "A02": "Cryptographic Failures",
-            "A03": "Injection",
-            "A04": "Insecure Design", 
-            "A05": "Security Misconfiguration",
-            "A06": "Vulnerable and Outdated Components",
-            "A07": "Identification and Authentication Failures",
-            "A08": "Software and Data Integrity Failures",
-            "A09": "Security Logging and Monitoring Failures",
-            "A10": "Server-Side Request Forgery (SSRF)"
+            "A02": "Security Misconfiguration",
+            "A03": "Software Supply Chain Failures",
+            "A04": "Cryptographic Failures",
+            "A05": "Injection",
+            "A06": "Insecure Design",
+            "A07": "Authentication Failures",
+            "A08": "Software or Data Integrity Failures",
+            "A09": "Security Logging and Alerting Failures",
+            "A10": "Mishandling of Exceptional Conditions"
         }
 
         # What the injection checks send. Neither SQL string can delete or change a row,
@@ -180,23 +180,21 @@ class OWASPTopTenScanner:
         """Run OWASP Top 10 vulnerability scans"""
         print(f"\n{Fore.YELLOW}[INFO] Starting OWASP Top 10 vulnerability scanning...{Style.RESET_ALL}")
 
-        # A01: Broken Access Control
+        # A01: Broken Access Control, which takes in SSRF since 2025
         self._scan_broken_access_control()
+        self._scan_ssrf_vulnerabilities()
 
-        # A02: Cryptographic Failures  
-        self._scan_cryptographic_failures()
-
-        # A03: Injection
-        self._scan_injection_vulnerabilities()
-
-        # A05: Security Misconfiguration
+        # A02: Security Misconfiguration
         self._scan_security_misconfiguration()
 
-        # A06: Vulnerable Components
+        # A03: Software Supply Chain Failures, which takes in outdated components
         self._scan_vulnerable_components()
 
-        # A10: Server-Side Request Forgery
-        self._scan_ssrf_vulnerabilities()
+        # A04: Cryptographic Failures
+        self._scan_cryptographic_failures()
+
+        # A05: Injection
+        self._scan_injection_vulnerabilities()
 
     def _scan_broken_access_control(self):
         """A01: Scan for Broken Access Control vulnerabilities"""
@@ -242,8 +240,8 @@ class OWASPTopTenScanner:
         print(f"{Fore.GREEN}[A01] Found {len(vulnerabilities)} potential access control issues{Style.RESET_ALL}")
 
     def _scan_cryptographic_failures(self):
-        """A02: Scan for Cryptographic Failures"""
-        print(f"{Fore.BLUE}[A02] Scanning for Cryptographic Failures...{Style.RESET_ALL}")
+        """A04: Scan for Cryptographic Failures"""
+        print(f"{Fore.BLUE}[A04] Scanning for Cryptographic Failures...{Style.RESET_ALL}")
 
         vulnerabilities = []
 
@@ -252,7 +250,7 @@ class OWASPTopTenScanner:
                 # Test for HTTP instead of HTTPS
                 if port == 80:
                     vulnerabilities.append({
-                        "category": "A02",
+                        "category": "A04",
                         "title": "Unencrypted HTTP Traffic",
                         "severity": "Medium",
                         "port": port,
@@ -277,7 +275,7 @@ class OWASPTopTenScanner:
                         if cipher and len(cipher) >= 3:
                             if 'RC4' in cipher[0] or 'DES' in cipher[0]:
                                 vulnerabilities.append({
-                                    "category": "A02", 
+                                    "category": "A04", 
                                     "title": "Weak SSL/TLS Cipher",
                                     "severity": "High",
                                     "port": port,
@@ -293,11 +291,11 @@ class OWASPTopTenScanner:
                 continue
 
         self.scan_results["owasp_vulnerabilities"].extend(vulnerabilities)
-        print(f"{Fore.GREEN}[A02] Found {len(vulnerabilities)} cryptographic issues{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[A04] Found {len(vulnerabilities)} cryptographic issues{Style.RESET_ALL}")
 
     def _scan_injection_vulnerabilities(self):
-        """A03: Scan for Injection vulnerabilities"""
-        print(f"{Fore.BLUE}[A03] Scanning for Injection vulnerabilities...{Style.RESET_ALL}")
+        """A05: Scan for Injection vulnerabilities"""
+        print(f"{Fore.BLUE}[A05] Scanning for Injection vulnerabilities...{Style.RESET_ALL}")
 
         vulnerabilities = []
 
@@ -325,7 +323,7 @@ class OWASPTopTenScanner:
                             for error in sql_errors:
                                 if error.lower() in response.text.lower() and error.lower() not in usual:
                                     vulnerabilities.append({
-                                        "category": "A03",
+                                        "category": "A05",
                                         "title": "Potential SQL Injection",
                                         "severity": "High", 
                                         "url": test_url,
@@ -345,7 +343,7 @@ class OWASPTopTenScanner:
 
                         if payload in response.text:
                             vulnerabilities.append({
-                                "category": "A03",
+                                "category": "A05",
                                 "title": "Potential Cross-Site Scripting (XSS)",
                                 "severity": "Medium",
                                 "url": test_url, 
@@ -359,11 +357,11 @@ class OWASPTopTenScanner:
                 continue
 
         self.scan_results["owasp_vulnerabilities"].extend(vulnerabilities)
-        print(f"{Fore.GREEN}[A03] Found {len(vulnerabilities)} potential injection issues{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[A05] Found {len(vulnerabilities)} potential injection issues{Style.RESET_ALL}")
 
     def _scan_security_misconfiguration(self):
-        """A05: Scan for Security Misconfiguration"""
-        print(f"{Fore.BLUE}[A05] Scanning for Security Misconfiguration...{Style.RESET_ALL}")
+        """A02: Scan for Security Misconfiguration"""
+        print(f"{Fore.BLUE}[A02] Scanning for Security Misconfiguration...{Style.RESET_ALL}")
 
         vulnerabilities = []
 
@@ -386,7 +384,7 @@ class OWASPTopTenScanner:
                 for header, description in security_headers.items():
                     if header.lower() not in [h.lower() for h in response.headers.keys()]:
                         vulnerabilities.append({
-                            "category": "A05",
+                            "category": "A02",
                             "title": f"Missing Security Header: {header}",
                             "severity": "Medium",
                             "url": base_url,
@@ -398,7 +396,7 @@ class OWASPTopTenScanner:
                 server_header = response.headers.get('Server', '')
                 if server_header and any(info in server_header.lower() for info in ['apache/', 'nginx/', 'iis/']):
                     vulnerabilities.append({
-                        "category": "A05",
+                        "category": "A02",
                         "title": "Server Information Disclosure",
                         "severity": "Low",
                         "url": base_url,
@@ -410,11 +408,11 @@ class OWASPTopTenScanner:
                 continue
 
         self.scan_results["owasp_vulnerabilities"].extend(vulnerabilities)
-        print(f"{Fore.GREEN}[A05] Found {len(vulnerabilities)} security misconfiguration issues{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[A02] Found {len(vulnerabilities)} security misconfiguration issues{Style.RESET_ALL}")
 
     def _scan_vulnerable_components(self):
-        """A06: Scan for Vulnerable and Outdated Components"""
-        print(f"{Fore.BLUE}[A06] Scanning for Vulnerable Components...{Style.RESET_ALL}")
+        """A03: Scan for vulnerable and outdated components, part of Software Supply Chain Failures"""
+        print(f"{Fore.BLUE}[A03] Scanning for Vulnerable Components...{Style.RESET_ALL}")
 
         vulnerabilities = []
 
@@ -434,7 +432,7 @@ class OWASPTopTenScanner:
             for vuln_service, vuln_versions in vulnerable_services.items():
                 if vuln_service.lower() in service.lower():
                     vulnerabilities.append({
-                        "category": "A06", 
+                        "category": "A03", 
                         "title": f"Potentially Vulnerable Service: {service}",
                         "severity": "Medium",
                         "port": port,
@@ -443,11 +441,11 @@ class OWASPTopTenScanner:
                     })
 
         self.scan_results["owasp_vulnerabilities"].extend(vulnerabilities)
-        print(f"{Fore.GREEN}[A06] Found {len(vulnerabilities)} potentially vulnerable components{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[A03] Found {len(vulnerabilities)} potentially vulnerable components{Style.RESET_ALL}")
 
     def _scan_ssrf_vulnerabilities(self):
-        """A10: Scan for Server-Side Request Forgery"""
-        print(f"{Fore.BLUE}[A10] Scanning for SSRF vulnerabilities...{Style.RESET_ALL}")
+        """A01: Scan for Server-Side Request Forgery, part of Broken Access Control"""
+        print(f"{Fore.BLUE}[A01] Scanning for SSRF vulnerabilities...{Style.RESET_ALL}")
 
         vulnerabilities = []
 
@@ -478,7 +476,7 @@ class OWASPTopTenScanner:
                                 text = response.text.lower()
                                 if any(word in text and word not in usual for word in ("root:", "mysql")):
                                     vulnerabilities.append({
-                                        "category": "A10",
+                                        "category": "A01",
                                         "title": "Potential SSRF Vulnerability", 
                                         "severity": "High",
                                         "url": test_url,
@@ -492,7 +490,7 @@ class OWASPTopTenScanner:
                 continue
 
         self.scan_results["owasp_vulnerabilities"].extend(vulnerabilities)
-        print(f"{Fore.GREEN}[A10] Found {len(vulnerabilities)} potential SSRF issues{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[A01] Found {len(vulnerabilities)} potential SSRF issues{Style.RESET_ALL}")
 
     def generate_report(self):
         """Generate scan report"""
@@ -569,7 +567,7 @@ class OWASPTopTenScanner:
 def main():
     """Main function with argument parsing"""
     parser = argparse.ArgumentParser(
-        description="Scans one host with nmap and tests its web ports against six of the OWASP Top 10. "
+        description="Scans one host with nmap and tests its web ports against five of the OWASP Top 10. "
                     "Use it only on systems you own or have written permission to test.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""

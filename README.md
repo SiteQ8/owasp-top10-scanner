@@ -3,7 +3,7 @@
 <!-- film -->
 ![Ten seconds of OWASP Top 10 Scanner: one command scans an invented booking site, then the findings are read from the end back to the total of 18](about/flow.gif)
 
-A quick look for the best-known web flaws: it tests six of the ten on the OWASP list and names the four that need you.
+A quick look for the best-known web flaws: it tests five of the ten on the OWASP list and names the five that need you.
 
 **[How it works](https://github.3li.info/owasp-top10-scanner/)** | [بالعربية](#بالعربية)
 <!-- /film -->
@@ -41,17 +41,17 @@ nmap runs in three steps, and each is stopped if it takes longer than five minut
 | Category | What it sends to each web port | What it reports |
 |---|---|---|
 | A01 Broken Access Control | A request for `/admin`, `/administrator`, `/login`, `/dashboard`, `/config`, `/backup`, `/.env` and `/robots.txt` | Each one that answers 200 |
-| A02 Cryptographic Failures | One TLS connection to 443 and 8443 | Port 80 is open, or the cipher the server chose is RC4 or DES |
-| A03 Injection | A quotation mark and an empty `UNION` in six parameters, and two script tags in one | The page shows a database error that it does not show otherwise, or gives the tag back as it was sent |
-| A05 Security Misconfiguration | One request for the home page | Each of five security headers that is missing, and a `Server` header that gives the version |
-| A06 Vulnerable and Outdated Components | Nothing, it reads the result of nmap | Every ssh, ftp, telnet and http service, so that you check its version |
-| A10 Server-Side Request Forgery | Four internal addresses in six parameters | The answer holds `root:` or `mysql`, and the home page does not |
+| A01 Broken Access Control, server-side request forgery | Four internal addresses in six parameters | The answer holds `root:` or `mysql`, and the home page does not |
+| A02 Security Misconfiguration | One request for the home page | Each of five security headers that is missing, and a `Server` header that gives the version |
+| A03 Software Supply Chain Failures | Nothing, it reads the result of nmap | Every ssh, ftp, telnet and http service, so that you check its version |
+| A04 Cryptographic Failures | One TLS connection to 443 and 8443 | Port 80 is open, or the cipher the server chose is RC4 or DES |
+| A05 Injection | A quotation mark and an empty `UNION` in six parameters, and two script tags in one | The page shows a database error that it does not show otherwise, or gives the tag back as it was sent |
 
 A port that speaks TLS is asked over HTTPS, and its certificate is not checked.
 
-The other four are not tested: A04 Insecure Design, A07 Identification and Authentication Failures, A08 Software and Data Integrity Failures and A09 Security Logging and Monitoring Failures. They depend on how the application was designed and is run, so they need a person who knows it.
+The other five are not tested: A06 Insecure Design, A07 Authentication Failures, A08 Software or Data Integrity Failures, A09 Security Logging and Alerting Failures and A10 Mishandling of Exceptional Conditions. They depend on how the application was designed and is run, so they need a person who knows it.
 
-The numbers are those of the 2021 edition. OWASP has since published the 2025 edition, in another order.
+The numbers are those of the [2025 edition](https://top10.owasp.org/2025/). It counts request forgery under broken access control, and outdated components under the software supply chain. In a report made before this change, A02 meant cryptographic failures, A03 injection, A05 misconfiguration, A06 outdated components and A10 request forgery.
 
 ## The report
 
@@ -59,7 +59,7 @@ One finding in the JSON file, with made-up values:
 
 ```json
 {
-  "category": "A05",
+  "category": "A02",
   "title": "Missing Security Header: Content-Security-Policy",
   "severity": "Medium",
   "url": "http://192.168.1.10:80",
@@ -74,7 +74,7 @@ The file also holds the text of the three nmap runs and a summary that counts th
 
 - A path that answers 200 is reported even when it is meant for everyone, such as `/robots.txt` or a sign-in page.
 - `X-XSS-Protection` is one of the five headers, and the browsers of today ignore it. A site without it is not weaker.
-- The A06 lines are a reminder, not a result. The script does not compare versions with a list of known flaws.
+- The A03 lines are a reminder, not a result. The script does not compare versions with a list of known flaws.
 - Finding nothing does not mean that nothing is there. Test by hand before you say either.
 
 ## Work on it
@@ -91,7 +91,7 @@ The tests need no target. [CONTRIBUTING.md](CONTRIBUTING.md) says how to add a c
 
 <a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Chapter 9 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), takes from here how each of the six is tested and what in the answer gives the flaw away. Chapter 20 takes the four that need a person, and the findings that are not flaws.
+Chapter 9 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), takes from here how each of the six checks is made and what in the answer gives the flaw away. Chapter 20 takes what needs a person, and the findings that are not flaws. The books number the categories as the 2021 edition did.
 
 OWASP Top 10 Scanner is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
@@ -102,14 +102,14 @@ OWASP Top 10 Scanner is the work of [Ali AlEnezi](https://3li.info), a senior se
 ## بالعربية
 
 <!-- film-ar -->
-نظرة سريعة على أشهر ثغرات الويب في موقعك، يختبر ستا من عشر في قائمة OWASP ويسمي لك الأربع التي تحتاج إليك.
+نظرة سريعة على أشهر ثغرات الويب في موقعك، يختبر خمسا من عشر في قائمة OWASP ويسمي لك الخمس التي تحتاج إليك.
 
 **[شرحها](https://github.3li.info/owasp-top10-scanner/ar/)**
 <!-- /film-ar -->
 
 <a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-في الفصل التاسع من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) كيف تختبر كل فئة من الست وما يدل في رد الخادم على الثغرة، ولماذا تحتاج الأربع الباقية إلى من يعرف التطبيق، وفي الفصل الثامن ملاحظات يكتبها الفحص وليست ثغرات ليتدرب القارئ على فرزها.
+في الفصل التاسع من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) كيف يجرى كل اختبار من الستة وما يدل في رد الخادم على الثغرة، ولماذا تحتاج بقية الفئات إلى من يعرف التطبيق، وفي الفصل الثامن ملاحظات يكتبها الفحص وليست ثغرات ليتدرب القارئ على فرزها.
 
 &rlm;OWASP Top 10 Scanner من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 

@@ -16,7 +16,7 @@ setup(
     version="1.0.0",
     author="Ali AlEnezi",
     author_email="site@hotmail.com",
-    description="Scans one web server with nmap and tests it against six of the OWASP Top 10",
+    description="Scans one web server with nmap and tests it against five of the OWASP Top 10",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/SiteQ8/owasp-top10-scanner",
