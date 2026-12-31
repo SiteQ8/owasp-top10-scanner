@@ -91,7 +91,7 @@ The tests need no target. [CONTRIBUTING.md](CONTRIBUTING.md) says how to add a c
 
 <a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Chapter 9 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), takes from here how each of the six checks is made and what in the answer gives the flaw away. Chapter 20 takes what needs a person, and the findings that are not flaws. The books number the categories as the 2021 edition did.
+Chapter 9 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), takes from here how each of the six checks is made and what in the answer gives the flaw away. Chapter 20 takes what needs a person, and the findings that are not flaws.
 
 OWASP Top 10 Scanner is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
